@@ -126,6 +126,15 @@ The high-water marks and a flood study are enough to map a basin. To repeat vers
 The scripts in `release_v52/records` and `release_v52/creeks/variogram_records` are kept as a record of tests; they
 read test folders that are not part of the release.
 
+## Citation
+
+Please cite the code and the dataset separately:
+
+* **Code:** Gardiner, N.: Helene Flood Mapping: peak water-surface elevation and depth from USACE high-water marks,
+  version 5.2, Zenodo [code], <https://doi.org/10.5281/zenodo.25801821>
+* **Dataset:** Gardiner, N.: Hurricane Helene peak water-surface elevation and depth in western North Carolina,
+  version 5.2, Zenodo [data set], <https://doi.org/10.5281/zenodo.25801083>
+
 ## License
 
 The code is under the [MIT License](LICENSE). The data sources have their own terms.
