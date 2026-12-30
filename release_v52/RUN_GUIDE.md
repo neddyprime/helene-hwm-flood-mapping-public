@@ -109,6 +109,16 @@ The `decision` column of the mark table takes these entries:
 
 To change a decision, edit the file in `decisions` (not the copy in the release), then run `run_all.py --fresh`.
 
+## Publish the dataset
+
+`package.py` copies the files that are published to `v5.2_Distribution`. `make_upload.py` makes the zip files for the data repository from that folder, and writes the DOI into their README:
+
+```powershell
+& $qgis package.py v5.2
+& $qgis make_upload.py v5.2_Distribution v5.2_Zenodo
+& $qgis make_upload.py v5.2_Zenodo --doi 10.5281/zenodo.NNN
+```
+
 ## Prepared inputs
 
 `Inputs\v5.1_Sources` (about 32 GB) holds what the steps read but do not make. Keep it with the data.
