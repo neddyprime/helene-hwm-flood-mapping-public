@@ -1,0 +1,9 @@
+# Most scripts run inside QGIS's bundled Python (QGIS 3.44 LTR, Python 3.12),
+# which already provides qgis, PyQt5 and GDAL (osgeo). Those can't be installed with pip;
+# install QGIS instead. The packages below are what the code imports beyond the standard library.
+numpy
+scipy
+shapely
+matplotlib
+openpyxl          # statistics workbook and published copy (release_v52)
+# GDAL            # provided by QGIS (osgeo); pip install GDAL only for a standalone setup

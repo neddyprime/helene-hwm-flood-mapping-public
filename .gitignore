@@ -1,0 +1,45 @@
+# Per-machine settings (copy helene_settings.example.json)
+helene_settings.json
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Run data and large outputs (the data lives outside the repo, in the data folder)
+_sweeps/
+_v5_runs/
+*.tif
+*.tiff
+*.vrt
+*.gdb/
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.sbn
+*.sbx
+*.gpkg
+*.gpkg-shm
+*.gpkg-wal
+*.npy
+*.las
+*.laz
+*.zip
+*.mp4
+*.blend
+*.blend1
+*.qgz~
+*.qgs~
+*.aux.xml
+
+# Editors and OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
