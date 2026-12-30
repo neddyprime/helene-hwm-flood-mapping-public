@@ -31,10 +31,9 @@ and marks, a person decides, and the decisions file lets a run be repeated.
    You can also use the environment variables `HELENE_DATA_ROOT`, `HELENE_RESULTS_ROOT` and `HELENE_QGIS_BIN`.
    Check the result with `python helene_paths.py`, which lists each path and whether it exists.
    `helene_settings.json` is per machine and is not committed.
-4. **Get the inputs** (see [Data](#data)). `Helene_Get_Data.py status` shows what is present and what is
-   missing. `Helene_Get_Data.py hwm` installs the high-water marks (`--state NC|TN|VA`).
-   `Helene_Get_Data.py nfhl` downloads FEMA flood-study inputs for any bounding box and writes a basin project.
-   DEMs can be downloaded automatically with `--fetch-dem`.
+4. **Get the data.** The data are not in this repository. [`DATA.md`](DATA.md) lists every source with its owner,
+   link, citation and size. `Helene_Get_Data.py status` shows what is missing, and `Helene_Get_Data.py all`
+   downloads the small files from the owners' sites.
 5. **Build a basin project and run it** (below).
 
 ### Running on Windows and macOS
@@ -117,24 +116,16 @@ Shapely and Matplotlib. The statistics workbook also needs `openpyxl`.
 
 ## Data
 
-No data is included. `release_v52/run_all.py` also needs the prepared inputs listed in its run guide (folder `Inputs/v5.1_Sources`), which are not in this repository. The scripts expect it under `data_root` (see Getting started), laid out as `Raw`,
-`Inputs`, `Results`, `Catalog`. Every location comes from `helene_paths.py`. The scripts in
-`release_v52/records` and `release_v52/creeks/variogram_records` are kept as a record of tests; they read test folders that are not part of the release.
+This repository contains no data. [`DATA.md`](DATA.md) says where each input comes from, who owns it, how to cite it
+and where it goes. `Helene_Get_Data.py` downloads it from the public sources. The data folder (`data_root` in
+`helene_settings.json`) has the subfolders `Raw`, `Inputs`, `Results` and `Catalog`; every location comes from `helene_paths.py`.
 
-| Input | Downloaded automatically? | Where it goes |
-|---|---|---|
-| Bare-earth DEM | Yes: `Helene_WSE_Run_Basin.py --fetch-dem` (NC OneMap DEM03; USGS 3DEP outside NC) | the run's `_dem` folder |
-| Stream gauges, datums | Yes: `release_v52/gauges.py` (USGS NWIS, NOAA NWPS, VDatum) | cached by the script |
-| High-water marks | Mostly: `Helene_Get_Data.py hwm` installs the USACE Nashville District [Final Hurricane Helene HWM Products](https://www.usace.army.mil/Helene/) package ([direct link](https://media.defense.gov/2025/Aug/08/2003775269/-1/-1/1/FINAL_HURRICANE_HELENE_HWM_PRODUCTS.ZIP/FINAL_HURRICANE_HELENE_HWM_PRODUCTS.ZIP)). The server may refuse scripted downloads. If it does, download the zip in a browser to `Raw/HWM/`, then run the command again | `Raw/HWM/HWM_StatePlane.shp` (NC State Plane ft, NAD83(2011)) |
-| FIRM geodatabases (streams, cross-sections with `WSEL1PCT`, structures) | NC: not yet, download each county from [NC FRIS](https://fris.nc.gov/fris/Download.aspx?ST=NC) | `Raw/FIS_FIRM/Effective/NCFlood_Effective_<County>_GDB.gdb` |
-| FEMA NFHL streams, cross-sections, structures (any state) | Yes: `Helene_Get_Data.py nfhl --bbox ...` ([NFHL map service](https://hazards.fema.gov/arcgis/rest/services/public/NFHL/MapServer)) | the `--out` GeoPackage, plus a `.qgz` |
+The high-water marks and a flood study are enough to map a basin. To repeat version 5.2 exactly,
+`release_v52/run_all.py` also needs prepared inputs that are not a public download (see the last part of `DATA.md`).
 
-Data sources:
-* high-water marks surveyed after Hurricane Helene (USACE, 2025);
-* FEMA / NC Floodplain Mapping Program FIS and FIRM geodatabases (effective and preliminary);
-* NC county 3-ft bare-earth DEMs and the NC OneMap DEM03 and orthoimagery services;
-* USGS NWIS and NOAA NWPS gauges, and NOAA VDatum.
+The scripts in `release_v52/records` and `release_v52/creeks/variogram_records` are kept as a record of tests; they
+read test folders that are not part of the release.
 
 ## License
 
-The code is under the [MIT License](LICENSE). The data sources above have their own terms.
+The code is under the [MIT License](LICENSE). The data sources have their own terms.

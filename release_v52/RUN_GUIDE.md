@@ -115,7 +115,7 @@ To change a decision, edit the file in `decisions` (not the copy in the release)
 
 | Folder | Contents | Made by |
 |---|---|---|
-| `terrain_2025` | 2025 lidar rasters on the common grid | `terrain\download_county_dems.ps1`, `extract_county_dem.py`, `prep_post_dem.py` |
+| `terrain_2025` | 2025 lidar rasters on the common grid | `Helene_Get_Data.py terrain` in the repository folder, then `terrain\prep_post_dem.py` |
 | `watauga_gap` | Avery County tiles that v5 did not have | `terrain\watauga_fetch_tiles.py`, `watauga_build_terrain.py` |
 | `creeks` | lidar tiles and the variogram for creeks with no flood study | records in `creeks\variogram_records` |
 | `variograms` | the fitted variogram of each basin | `run_basin.py <basin> t5 profiles refit=1` fits them again, in a separate run folder |
@@ -130,7 +130,7 @@ The steps also read `Raw` and the other folders in `Inputs`. Nothing is read fro
 
 ## What does not run by itself
 
-- **Downloading terrain.** The scripts in `terrain` are run by hand.
+- **Downloading data.** `Helene_Get_Data.py` in the repository folder does this; [`DATA.md`](../DATA.md) describes every source. The scripts in `terrain` are run by hand.
 - **Reading the scanned panels.** This needed corrections by eye. The result is saved and used as input. The scripts in `read_panels` show how it was done.
 - **The variogram for creeks with no flood study.** The scripts in `creeks\variogram_records` are the original test scripts, kept as a record. They read test folders that are not part of the release.
 - **`Figures\README.md`, `QGIS\README.md` and `Flood_Profiles\README.md`** are fixed texts. Check the counts in them after a run with changed decisions.
