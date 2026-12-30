@@ -119,6 +119,12 @@ To change a decision, edit the file in `decisions` (not the copy in the release)
 & $qgis make_upload.py v5.2_Zenodo --doi 10.5281/zenodo.NNN
 ```
 
+To publish an update, keep the earlier upload folder, make a new one, and list what changed. Only the listed files need to be replaced in the new version on the repository:
+
+```powershell
+& $qgis make_upload.py New_Upload --compare v5.2_Zenodo
+```
+
 ## Prepared inputs
 
 `Inputs\v5.1_Sources` (about 32 GB) holds what the steps read but do not make. Keep it with the data.

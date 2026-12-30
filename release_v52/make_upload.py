@@ -2,6 +2,7 @@
 
   <QGIS python> make_upload.py <published folder> <output folder> [--doi 10.5281/zenodo.NNN]
   <QGIS python> make_upload.py <output folder> --doi 10.5281/zenodo.NNN      only writes the DOI into README.md
+  <QGIS python> make_upload.py <output folder> --compare <earlier output folder>      lists the files to replace on the repository
 
 Folders are relative to the results folder. The published folder (see package.py) is only read. The output folder must not exist yet.
 There is one zip per basin and one for each other part. All zips are unpacked into one folder, so that the QGIS projects find their layers.
@@ -27,6 +28,7 @@ SEP = r"[\\/]+"
 HOME = re.compile(SEP.join(re.escape(x) for x in re.split(SEP, C.HOME)) + SEP, re.I)   # also where the backslashes are doubled
 ACCOUNT = os.path.basename(os.path.expanduser("~"))
 NO_DOI = "[DOI]"
+WHEN = (2026, 1, 1, 0, 0, 0)                                                   # one fixed time, so that a zip changes only when its contents change
 
 README = """# Hurricane Helene peak water surface in western North Carolina, version 5.2
 
@@ -61,6 +63,8 @@ Grids are GeoTIFF files with 3.125-ft cells in US survey feet: North Carolina St
 
 High-water marks: U.S. Army Corps of Engineers (USACE, 2025), Final Hurricane Helene HWM Products, https://www.usace.army.mil/Helene/. The survey itself is not repeated here. Flood studies: North Carolina Floodplain Mapping Program. Lidar: State of North Carolina. Gauges: U.S. Geological Survey and National Weather Service.
 
+The code is published at https://github.com/neddyprime/helene-hwm-flood-mapping-public.
+
 `Contents.csv` lists every file in the zips with its size and SHA-256 checksum.
 """
 ABOUT = {**{f"Basin_{b}.zip": f"Maps, marks, tables, long profiles and QGIS project: {n}" for b, n in zip(BASINS, ("French Broad", "Nolichucky", "Pigeon", "Tuckasegee and Oconaluftee", "Watauga and Elk", "Little Tennessee near Franklin"))},
@@ -92,7 +96,7 @@ def qgz(p, rel):
                 t = t.replace(f"<author>{ACCOUNT}</author>", "<author></author>")
                 t = re.sub(HOME.pattern + r"Results/v5\.2/([^|\"<]*)", lambda m: "./" + os.path.relpath(m.group(1), home).replace("\\", "/"), t)
                 b = t.encode("utf-8")
-            z.writestr(n, b)
+            z.writestr(zipfile.ZipInfo(n, WHEN), b, zipfile.ZIP_DEFLATED)
     return mem.getvalue()
 
 
@@ -100,7 +104,7 @@ def marks(p, tmp):
     """The layer of marks without those too far from this basin's streams."""
     q = os.path.join(tmp, re.sub(r"\W", "_", p) + ".gpkg"); shutil.copyfile(p, q); d = ogr.Open(q, 1); l = d.GetLayer(0); n = l.GetFeatureCount(); name = l.GetName()
     d.ExecuteSQL(f"DELETE FROM \"{name}\" WHERE assoc = 'TOO_FAR'"); l = None; d = None
-    d = ogr.Open(q, 1); d.ExecuteSQL("VACUUM"); k = d.GetLayer(0).GetFeatureCount(); d = None; print(f"  marks in {os.path.basename(os.path.dirname(os.path.dirname(p)))}: {k} of {n}")
+    d = ogr.Open(q, 1); d.ExecuteSQL("UPDATE gpkg_contents SET last_change = '2026-01-01T00:00:00.000Z'"); d.ExecuteSQL("VACUUM"); k = d.GetLayer(0).GetFeatureCount(); d = None; print(f"  marks in {os.path.basename(os.path.dirname(os.path.dirname(p)))}: {k} of {n}")
     with open(q, "rb") as f: return f.read()
 
 
@@ -136,7 +140,7 @@ def build(job):
             for p, rel, b in todo:
                 if rel.endswith(".py") or "/07_Documentation/" in rel: continue
                 b = content(p, rel, tmp) if b is None else b
-                z.writestr(zipfile.ZipInfo(rel, (2026, 12, 29, 12, 0, 0)), b, zipfile.ZIP_STORED if rel.lower().endswith(STORE) else zipfile.ZIP_DEFLATED)
+                z.writestr(zipfile.ZipInfo(rel, WHEN), b, zipfile.ZIP_STORED if rel.lower().endswith(STORE) else zipfile.ZIP_DEFLATED)
                 rows.append((name, rel, len(b), hashlib.sha256(b).hexdigest()))
     print(f"{name}: {len(rows)} files, {os.path.getsize(os.path.join(out, name)) / 1e6:.0f} MB", flush=True); return rows
 
@@ -147,8 +151,19 @@ def readme(out, doi):
         w.write(README.format(doi=f"https://doi.org/{doi}" if doi else NO_DOI, files="\n".join(f"| `{n}` | {ABOUT[n]} |" for n in fs)))
 
 
+def compare(new, old):
+    """What changed since an earlier upload. A zip counts as changed when a file in it was added, removed or changed."""
+    def rd(d):
+        with open(os.path.join(d, "Contents.csv"), encoding="utf-8") as f: return {(r["zip"] or r["file"], r["file"]): r["sha256"] for r in csv.DictReader(f)}
+    a, b = rd(old), rd(new); ch = sorted({k for k in a.keys() | b.keys() if a.get(k) != b.get(k)})
+    names = sorted({z for z, _ in ch}); print("Replace on the repository:", ", ".join(names + ["Contents.csv", "README.md"]) if ch else "nothing; the data are the same")
+    for z in names: print(f"  {z}: {sum(k[0] == z for k in ch)} files changed, added or removed, for example {next(k[1] for k in ch if k[0] == z)}")
+
+
 def main():
-    a = sys.argv[1:]; doi = a.pop(a.index("--doi") + 1) if "--doi" in a else None; a = [os.path.normpath(os.path.join(C.RESULTS, x)) for x in a if x != "--doi"]
+    a = sys.argv[1:]; old = a.pop(a.index("--compare") + 1) if "--compare" in a else None
+    if old: a.remove("--compare"); compare(os.path.join(C.RESULTS, a[0]), os.path.join(C.RESULTS, old)); return
+    doi = a.pop(a.index("--doi") + 1) if "--doi" in a else None; a = [os.path.normpath(os.path.join(C.RESULTS, x)) for x in a if x != "--doi"]
     if len(a) == 1 and doi and os.path.exists(os.path.join(a[0], "Contents.csv")): readme(a[0], doi); print("DOI written to", os.path.join(a[0], "README.md")); return
     if len(a) != 2: sys.exit(__doc__)
     src, out = a
